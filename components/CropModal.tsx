@@ -1,9 +1,10 @@
-import React, { useState, useCallback } from 'react';
+
+import React, { useState, useCallback, useEffect } from 'react';
 import Cropper from 'react-easy-crop';
 
 interface CropModalProps {
   image: string;
-  aspect: number;
+  aspect?: number; // Made optional for free-form cropping
   onCropComplete: (croppedImage: string) => void;
   onCancel: () => void;
 }
@@ -61,6 +62,19 @@ const CropModal: React.FC<CropModalProps> = ({ image, aspect, onCropComplete, on
     }
   };
 
+  useEffect(() => {
+    const handleKeys = (e: KeyboardEvent) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        getCroppedImg();
+      } else if (e.key === 'Escape') {
+        onCancel();
+      }
+    };
+    window.addEventListener('keydown', handleKeys);
+    return () => window.removeEventListener('keydown', handleKeys);
+  }, [croppedAreaPixels, image]);
+
   return (
     <div className="fixed inset-0 z-[400] flex items-center justify-center bg-slate-900/95 backdrop-blur-md p-4 animate-in fade-in duration-200">
       <div className="bg-white w-full max-w-4xl rounded-[2.5rem] overflow-hidden flex flex-col shadow-2xl animate-in zoom-in-95 duration-300">
@@ -68,9 +82,11 @@ const CropModal: React.FC<CropModalProps> = ({ image, aspect, onCropComplete, on
           <div>
             <h2 className="text-xl font-black uppercase tracking-tight text-slate-800 flex items-center gap-3">
               <span className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white text-sm">✂️</span>
-              Crop Asset
+              Precision Crop
             </h2>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Adjust position to fit the activity card slot</p>
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">
+              {aspect ? `Fixed Aspect Mode (${Math.round(aspect * 100) / 100}:1)` : 'Free-Form Logic Mode'}
+            </p>
           </div>
           <button 
             onClick={onCancel} 
@@ -90,15 +106,15 @@ const CropModal: React.FC<CropModalProps> = ({ image, aspect, onCropComplete, on
             onCropComplete={onCropCompleteInternal}
             onZoomChange={setZoom}
           />
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full text-white text-[9px] font-black uppercase tracking-widest pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity">
-            Drag to move • Scroll to zoom
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-[#0f172a] text-white px-6 py-2 rounded-full text-[9px] font-black uppercase tracking-[0.2em] shadow-2xl pointer-events-none z-50">
+            Press Enter to Apply • Esc to Cancel
           </div>
         </div>
 
         <div className="p-8 space-y-8">
           <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <span className="text-[10px] font-black uppercase text-slate-400">Zoom Precision</span>
+              <span className="text-[10px] font-black uppercase text-slate-400">Zoom Level</span>
               <span className="text-[10px] font-black text-blue-600 bg-blue-50 px-2 py-0.5 rounded">{Math.round(zoom * 100)}%</span>
             </div>
             <input
@@ -123,7 +139,7 @@ const CropModal: React.FC<CropModalProps> = ({ image, aspect, onCropComplete, on
               onClick={getCroppedImg}
               className="flex-1 py-4 bg-[#0f172a] text-white rounded-2xl text-xs font-black uppercase shadow-xl hover:shadow-2xl hover:bg-blue-600 transition-all active:scale-95"
             >
-              Apply Crop
+              Finalize Asset
             </button>
           </div>
         </div>

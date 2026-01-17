@@ -61,6 +61,9 @@ export interface CourseSettings {
   showStep5: boolean;
   autoSaveEnabled: boolean;
   autoSaveInterval: number; // Interval in seconds
+  headerHeight: number; // Percentage of page height
+  footerHeight: number; // Percentage of page height
+  bookGutter: number; // Extra margin for binding in mm
 }
 
 export enum ViewMode {
